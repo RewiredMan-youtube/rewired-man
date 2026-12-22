@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.rmEv=e;window.rmShow&&rmShow()})</script>
 <title>Rewired Man App</title>
 <meta name="claude:search" content="A drink finder and liquor rate guide for India in six languages. Choose state and city, confirm legal age, then pick cocktail, mocktail or the alcohol guide. Cocktails go by alcohol and flavour; the guide lists bottles with nose, flavour, finish and city rates, filtered by budget. Dark bar scene with glowing drawn bottles and blast, fire and sparkle effects. Also called a cocktail maker, bartender app or liquor price list.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1652,12 +1653,40 @@ fill();placeLabel();CAT.concat(SHELF).forEach(b=>names.add(b.n));['Cointreau','C
  if(s.exists){let o=JSON.parse(JSON.stringify(s.data()));if(ok(o)){o=conv(o);S=dirty?{...S,saved:[...S.saved,...o.saved.filter(r=>!isSaved(r.n))]}:{...S,...o};all()}}
  ref=d;if(dirty)push()}catch{}})();
 
-// install button: Android offers a prompt, iPhone needs the Share menu
-{let ev=null;const b=$('inst'),h=$('insth'),on=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-const see=()=>{b.hidden=on||!(ev||ios)||$('hot').hidden;if(b.hidden)h.hidden=true};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;see()});addEventListener('appinstalled',()=>{ev=null;see()});new MutationObserver(see).observe($('hot'),{attributes:true,attributeFilter:['hidden']});
-b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;see()}else{h.textContent='Tap the Share button, then Add to Home Screen.';h.hidden=false}};see();
+// install button on the home screen opens the install page
+{const b=$('inst'),see=()=>{b.hidden=!!(matchMedia('(display-mode:standalone)').matches||navigator.standalone)||$('hot').hidden};new MutationObserver(see).observe($('hot'),{attributes:true,attributeFilter:['hidden']});addEventListener('appinstalled',()=>{b.hidden=true});b.onclick=()=>rmInstall();see()}
 }
-}
+</script>
+<style>
+#ins{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(90% 55% at 50% 18%,#5a2f16,#150d09 75%);display:flex;padding:28px 22px calc(28px + env(safe-area-inset-bottom));text-align:center}#ins[hidden]{display:none}
+#ins>div{margin:auto;width:100%;max-width:420px}#ins img{width:132px;height:132px;border-radius:50%;box-shadow:0 0 60px #f08a4b88}#ins h2{font-size:29px;line-height:1.2;margin:18px 0 6px}#ins p{margin:0 0 18px;color:#e3cfbd}
+#insb{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;padding:12px;border:0;border-radius:20px;background:linear-gradient(100deg,#ffd27a,#f08a4b);color:#24110a;font:800 20px/1.25 Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer}#insb[hidden]{display:none}
+#inso{list-style:none;margin:18px 0 0;padding:0;text-align:left;display:grid;gap:10px}#inso li{display:flex;gap:14px;align-items:center;background:#ffffff14;border:1px solid #ffffff24;border-radius:18px;padding:13px 15px;line-height:1.35}#inso i{flex:none;width:32px;height:32px;border-radius:50%;background:#ffcf70;color:#24110a;font:800 17px/32px system-ui;text-align:center}#inso b{color:#ffcf70}#inso small{display:block;color:#d9c4b2;font-size:15px}#inso svg{width:22px;height:22px;vertical-align:-5px;color:#ffcf70}
+#insk{margin-top:18px;min-height:48px;padding:0 18px;background:none;border:0;color:#e3cfbd;font:600 16px system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+</style>
+<div id="ins" role="dialog" aria-modal="true" aria-labelledby="insh" hidden><div><img src="icon.png" alt="Rewired Man"><h2 id="insh">Install Rewired Man App</h2><p id="insp"></p><a id="insb" role="button" tabindex="0" hidden></a><ol id="inso"></ol><button id="insk" type="button">Use it in the browser / बिना इंस्टॉल चलाएँ</button></div></div>
+<script>
+{const g=i=>document.getElementById(i),ua=navigator.userAgent,U=location.origin+location.pathname,
+on=matchMedia('(display-mode:standalone)').matches||navigator.standalone,
+ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),and=/android/i.test(ua),
+app=/instagram|fban|fbav|fb_iab|whatsapp|snapchat|telegram|line\/|twitter|musical_ly|tiktok/i.test(ua)||(and&&/; wv\)/.test(ua))||(ios&&!/safari|crios|fxios|edgios/i.test(ua)),
+share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+let done=false;
+const steps=l=>g('inso').innerHTML=l.map((x,i)=>'<li><i>'+(i+1)+'</i><span>'+x[0]+'<small>'+x[1]+'</small></span></li>').join('');
+const btn=(t,h)=>{const b=g('insb');b.hidden=!t;b.textContent=t||'';h?b.href=h:b.removeAttribute('href')};
+window.rmShow=()=>{const p=g('insp');
+ if(done){p.textContent='Installed! Open it from your apps. / इंस्टॉल हो गया, अब ऐप्स में से खोलें।';btn('');steps([]);return}
+ if(app&&and){p.textContent='Open this page in Chrome to install it. / इंस्टॉल करने के लिए Chrome में खोलें।';btn('Open in Chrome','intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(U)+';end');steps([['Not opening? Tap <b>⋮</b> at the top','ऊपर ⋮ दबाएँ'],['Tap <b>Open in Chrome</b> or <b>Open in browser</b>','फिर इसे चुनें'],['Tap <b>Install App</b> there','वहाँ Install App दबाएँ']]);return}
+ if(app&&ios){p.textContent='Open this page in Safari to install it. / इंस्टॉल करने के लिए Safari में खोलें।';btn('Open in Safari','x-safari-'+U);steps([['Not opening? Tap <b>•••</b> at the top','ऊपर ••• दबाएँ'],['Tap <b>Open in external browser</b>','फिर इसे चुनें'],['Follow the steps shown there','वहाँ दिखे स्टेप करें']]);return}
+ if(window.rmEv){p.textContent='One tap and it is in your app drawer. / एक टैप, और ऐप आपके फ़ोन में।';btn('Install App');steps([]);return}
+ btn('');
+ if(ios){p.textContent='3 quick steps on iPhone / iPhone पर बस 3 स्टेप';steps([['Tap Share '+share+' (or <b>•••</b>, then Share)','Share दबाएँ'],['Scroll down, tap <b>Add to Home Screen</b>','नीचे जाकर Add to Home Screen दबाएँ'],['Tap <b>Add</b>','ऊपर Add दबाएँ, ऐप आ जाएगा']]);return}
+ p.textContent='Quick steps / आसान स्टेप';steps([['Tap <b>⋮</b> at the top right in Chrome','Chrome में ऊपर ⋮ दबाएँ'],['Tap <b>Add to Home screen</b> or <b>Install app</b>','फिर इसे चुनें'],['Tap <b>Install</b>','Install दबाएँ, ऐप आ जाएगा']])};
+const hide=()=>{g('ins').hidden=true;document.documentElement.style.overflow='';try{sessionStorage.setItem('rewired-ins','1')}catch{}};
+g('insk').onclick=hide;
+g('insb').onclick=async()=>{const e=window.rmEv;if(!e||g('insb').hasAttribute('href'))return;window.rmEv=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted')done=true;rmShow()};
+g('insb').onkeydown=e=>{if(e.key==='Enter'&&!g('insb').hasAttribute('href'))g('insb').click()};
+addEventListener('appinstalled',()=>{done=true;rmShow()});
+if(!on){window.rmInstall=()=>{rmShow();g('ins').hidden=false;document.documentElement.style.overflow='hidden'};let k='';try{k=sessionStorage.getItem('rewired-ins')}catch{}if(!k)rmInstall()}}
 </script>
 </body></html>
